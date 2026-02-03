@@ -1,30 +1,34 @@
 # 🤖 Test Case Review Agent
 
-> AI Agent tự động review Test Case Documents (Markdown) so với Source Code, với Memory 2 lớp: Local (MD) + Remote (Dify RAG)
+> AI Agent that automatically reviews Test Case Documents (Markdown) against Source Code, with Dual Memory: Local (MD) + Remote (Dify RAG)
 
 [![TypeScript](https://img.shields.io/badge/TypeScript-5.3-blue.svg)](https://www.typescriptlang.org/)
 [![Node.js](https://img.shields.io/badge/Node.js-18+-green.svg)](https://nodejs.org/)
 [![Claude](https://img.shields.io/badge/LLM-Claude-orange.svg)](https://anthropic.com/)
+[![OpenAI](https://img.shields.io/badge/LLM-OpenAI-green.svg)](https://openai.com/)
 [![Dify](https://img.shields.io/badge/RAG-Dify-purple.svg)](https://dify.ai/)
 
-## 🎯 Vấn đề giải quyết
+**[English](./README.md)** | **[中文](./docs/README.zh.md)** | **[Tiếng Việt](./docs/README.vi.md)**
 
-QA Engineers viết test cases bằng Markdown, nhưng:
-- ❌ Không biết source code có những scenarios nào
-- ❌ Bỏ sót edge cases, error handling
-- ❌ Review thủ công tốn thời gian
-- ❌ Không có cách đo coverage của test cases
+## 🎯 Problem
 
-**Solution:** AI Agent học source code, sau đó review test cases và chỉ ra gaps.
+QA Engineers write test cases in Markdown, but:
+- ❌ Don't know what scenarios exist in source code
+- ❌ Miss edge cases, error handling
+- ❌ Manual review is time-consuming
+- ❌ No way to measure test case coverage
+
+**Solution:** AI Agent learns source code, then reviews test cases and identifies gaps.
 
 ## ✨ Features
 
 - 🔍 **Learn from Source Code** - Clone repos, parse code, extract scenarios
-- 📝 **Review Test Cases** - So sánh test cases với knowledge từ code
+- 📝 **Review Test Cases** - Compare test cases against knowledge from code
 - 🧠 **Dual Memory System** - Local (MD) + Remote (Dify RAG)
-- 📊 **Coverage Report** - Đo độ phủ của test cases
-- 💡 **Auto Suggestions** - Gợi ý test cases còn thiếu
-- 🔄 **Continuous Learning** - Học từ gaps để cải thiện
+- 🤖 **Multi-LLM Support** - Claude (Anthropic) + OpenAI Codex
+- 📊 **Coverage Report** - Measure test case coverage
+- 💡 **Auto Suggestions** - Suggest missing test cases
+- 🔄 **Continuous Learning** - Learn from gaps to improve
 
 ## 📦 Installation
 
@@ -45,17 +49,48 @@ npm link
 
 ## ⚙️ Configuration
 
-### Environment Variables
+### LLM Providers
 
+The agent supports multiple LLM providers. Choose one:
+
+#### Option 1: Anthropic Claude (Recommended)
 ```bash
-# Required: LLM
+export LLM_PROVIDER=anthropic
 export ANTHROPIC_API_KEY=sk-ant-...
+export LLM_MODEL=claude-sonnet-4-20250514
+```
 
-# Optional: Dify RAG
+#### Option 2: OpenAI / Codex
+```bash
+export LLM_PROVIDER=openai
+export OPENAI_API_KEY=sk-...
+export LLM_MODEL=gpt-4-turbo
+# or for Codex
+export LLM_MODEL=code-davinci-002
+```
+
+### Dify RAG (Optional)
+```bash
 export DIFY_API_KEY=app-...
 export DIFY_DATASET_ID=abc123...
 export DIFY_BASE_URL=https://api.dify.ai/v1
 ```
+
+### All Environment Variables
+
+| Variable | Required | Default | Description |
+|----------|----------|---------|-------------|
+| `LLM_PROVIDER` | No | `anthropic` | LLM provider: `anthropic` or `openai` |
+| `ANTHROPIC_API_KEY` | If anthropic | - | Anthropic API key |
+| `OPENAI_API_KEY` | If openai | - | OpenAI API key |
+| `LLM_MODEL` | No | `claude-sonnet-4-20250514` | Model name |
+| `LLM_TEMPERATURE` | No | `0.3` | Temperature (0-1) |
+| `LLM_MAX_TOKENS` | No | `4096` | Max tokens |
+| `MEMORY_PATH` | No | `./memory` | Local memory path |
+| `DIFY_ENABLED` | No | `false` | Enable Dify RAG |
+| `DIFY_BASE_URL` | No | `https://api.dify.ai/v1` | Dify API URL |
+| `DIFY_API_KEY` | If Dify | - | Dify API key |
+| `DIFY_DATASET_ID` | If Dify | - | Dify dataset ID |
 
 ### Config File (optional)
 
@@ -71,7 +106,6 @@ tc-review project create payment
 
 # 2. Add source code repos
 tc-review project add-repo payment https://github.com/company/payment-api.git
-tc-review project add-repo payment https://github.com/company/payment-web.git
 
 # 3. Learn source code
 tc-review learn payment
@@ -85,9 +119,9 @@ tc-review suggest payment
 
 ## 📖 Documentation
 
-- [FLOW.md](./docs/FLOW.md) - Chi tiết flow hoạt động
-- [ROADMAP.md](./docs/ROADMAP.md) - Lộ trình phát triển
-- [ARCHITECTURE.md](./docs/ARCHITECTURE.md) - Kiến trúc hệ thống
+- [FLOW.md](./docs/FLOW.md) - Detailed operation flow
+- [ROADMAP.md](./docs/ROADMAP.md) - Development roadmap
+- [ARCHITECTURE.md](./docs/ARCHITECTURE.md) - System architecture
 
 ## 🧠 Memory System
 
@@ -110,7 +144,6 @@ tc-review memory sync payment
 ## 📋 Commands
 
 ### Project Management
-
 ```bash
 tc-review project create <name>           # Create project
 tc-review project list                    # List all projects
@@ -120,7 +153,6 @@ tc-review project delete <name>           # Delete project
 ```
 
 ### Learning & Review
-
 ```bash
 tc-review learn <project>                 # Learn from repos
 tc-review review <file> --project <name>  # Review test case
@@ -128,7 +160,6 @@ tc-review suggest <project>               # Suggest test cases
 ```
 
 ### Memory
-
 ```bash
 tc-review memory status                   # Check memory status
 tc-review memory search <project> <query> # Search knowledge
@@ -136,7 +167,6 @@ tc-review memory sync <project>           # Sync to Dify RAG
 ```
 
 ### Config
-
 ```bash
 tc-review config show                     # Show config
 tc-review config init                     # Create config file
@@ -167,14 +197,9 @@ Score: 65/100    Coverage: 65%
     Steps: 1. Mock timeout → 2. Submit payment → 3. Verify retry
     Expected: Show timeout error, allow retry
 
-  TC-006: Expired Card
-    Steps: 1. Enter expired card → 2. Submit
-    Expected: Show "Card expired" error
-
 📝 Recommendations:
   → Add negative test cases for all error types
   → Include boundary tests for amount limits
-  → Add concurrency tests
 ```
 
 ## 🏗️ Project Structure
@@ -183,9 +208,9 @@ Score: 65/100    Coverage: 65%
 test-case-review-agent/
 ├── src/
 │   ├── memory/              # Memory System
-│   │   ├── memory-manager.ts    # Unified API
-│   │   ├── local-memory.ts      # MD files
-│   │   ├── dify-client.ts       # Dify RAG
+│   │   ├── memory-manager.ts
+│   │   ├── local-memory.ts
+│   │   ├── dify-client.ts
 │   │   └── types.ts
 │   ├── project/             # Project Management
 │   │   ├── project-manager.ts
@@ -195,16 +220,18 @@ test-case-review-agent/
 │   ├── parsers/             # Parsers
 │   │   ├── testcase-parser.ts
 │   │   └── code-parser.ts
-│   ├── llm/                 # LLM Client
+│   ├── llm/                 # LLM Clients
 │   │   └── client.ts
-│   ├── config.ts            # Configuration
-│   ├── types/index.ts       # Types
-│   └── cli.ts               # CLI Entry
+│   ├── config.ts
+│   ├── types/index.ts
+│   └── cli.ts
 ├── docs/
 │   ├── FLOW.md
 │   ├── ROADMAP.md
-│   └── ARCHITECTURE.md
-├── memory/                  # Local storage
+│   ├── ARCHITECTURE.md
+│   ├── README.zh.md         # 中文文档
+│   └── README.vi.md         # Tiếng Việt
+├── memory/
 ├── package.json
 └── tsconfig.json
 ```
@@ -227,8 +254,8 @@ test-case-review-agent/
 
 ## 📄 License
 
-MIT © 2024
+MIT © 2024 Nathan Nguyen
 
 ---
 
-Built with ❤️ by Nathan Nguyen
+Built with ❤️ by [Nathan Nguyen](https://github.com/hangnhat57)
