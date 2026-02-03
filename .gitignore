@@ -1,0 +1,30 @@
+# Dependencies
+node_modules/
+dist/
+
+# Memory storage (user data)
+memory/
+!memory/.gitkeep
+
+# Config with secrets
+config.json
+
+# OS
+.DS_Store
+Thumbs.db
+
+# IDE
+.idea/
+.vscode/
+*.swp
+*.swo
+
+# Logs
+*.log
+npm-debug.log*
+
+# Test coverage
+coverage/
+
+# Build
+*.tsbuildinfo
